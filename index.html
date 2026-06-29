@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Eden Fitness</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root {
+  --bg:#0d0d0f; --surface:#161619; --surface2:#1e1e23; --border:#2a2a32;
+  --text:#f0f0f4; --text-muted:#6b6b7e; --text-dim:#3e3e4e;
+  --radius:14px; --radius-sm:8px; --danger:#ef4444; --success:#22c55e;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;min-height:100dvh;overscroll-behavior:none;}
+
+/* HEADER */
+.header{position:sticky;top:0;z-index:100;background:rgba(13,13,15,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:14px 20px 10px;border-bottom:1px solid var(--border);}
+.header-row{display:flex;align-items:center;justify-content:space-between;}
+.logo{font-size:18px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(135deg,#f97316,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.today-badge{font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;text-transform:uppercase;}
+
+/* WEEK NAV */
+.week-nav{display:flex;gap:6px;padding:12px 20px 0;overflow-x:auto;scrollbar-width:none;}
+.week-nav::-webkit-scrollbar{display:none;}
+.day-chip{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px 6px;border-radius:10px;cursor:pointer;border:1.5px solid transparent;background:var(--surface);transition:all .15s;min-width:44px;}
+.day-chip.active{border-color:var(--ac,#f97316);background:color-mix(in srgb,var(--ac,#f97316) 12%,var(--surface));}
+.day-chip.today .chip-day{color:var(--ac,#f97316);}
+.chip-day{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted);}
+.chip-emoji{font-size:16px;line-height:1;}
+.chip-dot{width:4px;height:4px;border-radius:50%;background:transparent;}
+.day-chip.today .chip-dot{background:var(--ac,#f97316);}
+
+/* MAIN */
+.main{padding:0 16px 100px;max-width:640px;margin:0 auto;}
+
+/* DAY SECTION */
+.day-section{display:none;padding-top:20px;animation:fadeUp .2s ease;}
+.day-section.visible{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.day-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.day-accent-bar{width:4px;height:40px;border-radius:2px;flex-shrink:0;}
+.day-title{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.1;}
+.day-subtitle{font-size:13px;color:var(--text-muted);font-weight:500;margin-top:2px;}
+.duration-tag{margin-left:auto;font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+
+/* VIDEO CARD */
+.video-card{background:var(--surface);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;border:1px solid var(--border);}
+.video-label{display:flex;align-items:center;gap:8px;padding:10px 14px 8px;border-bottom:1px solid var(--border);}
+.video-label-text{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);}
+.video-label-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:auto;}
+.video-thumb-wrap{position:relative;cursor:pointer;background:#000;display:block;text-decoration:none;}
+.video-thumb{width:100%;aspect-ratio:16/9;display:block;object-fit:cover;opacity:.85;transition:opacity .2s;}
+.video-thumb-wrap:hover .video-thumb{opacity:1;}
+.play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);}
+.play-btn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.play-btn svg{margin-left:3px;}
+.video-info{padding:12px 14px;}
+.video-title{font-size:14px;font-weight:600;line-height:1.4;color:var(--text);margin-bottom:4px;}
+.video-meta{font-size:12px;color:var(--text-muted);font-weight:500;}
+.video-actions{display:flex;gap:8px;padding:0 14px 12px;}
+.btn-action{flex:1;padding:9px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:transparent;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;font-family:inherit;text-decoration:none;}
+.btn-action:hover{background:var(--surface2);color:var(--text);}
+.btn-primary{border-color:var(--ca,#f97316);color:var(--ca,#f97316);background:color-mix(in srgb,var(--ca,#f97316) 8%,transparent);}
+.btn-primary:hover{background:color-mix(in srgb,var(--ca,#f97316) 18%,transparent);}
+
+/* ALTERNATES */
+.alternate-section{margin-top:4px;margin-bottom:12px;}
+.alternate-toggle{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);cursor:pointer;font-size:13px;font-weight:600;color:var(--text-muted);transition:all .15s;width:100%;text-align:left;font-family:inherit;}
+.alternate-toggle:hover{background:var(--surface2);color:var(--text);}
+.toggle-arrow{margin-left:auto;transition:transform .2s;font-size:10px;}
+.alternate-toggle.open .toggle-arrow{transform:rotate(180deg);}
+.alternate-list{display:none;flex-direction:column;gap:8px;margin-top:8px;}
+.alternate-list.open{display:flex;}
+.alt-card{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer;text-decoration:none;transition:all .15s;}
+.alt-card:hover{background:var(--surface2);}
+.alt-thumb{width:72px;height:40px;border-radius:6px;object-fit:cover;flex-shrink:0;background:var(--surface2);}
+.alt-info{flex:1;min-width:0;}
+.alt-title{font-size:12px;font-weight:600;color:var(--text);line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.alt-author{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.alt-play{width:28px;height:28px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;color:var(--text-muted);}
+
+/* REST DAY */
+.rest-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px 20px;text-align:center;}
+.rest-emoji{font-size:56px;margin-bottom:16px;}
+.rest-title{font-size:22px;font-weight:800;margin-bottom:8px;}
+.rest-body{font-size:14px;color:var(--text-muted);line-height:1.6;}
+
+/* LIBRARY */
+.library-view{display:none;padding-top:20px;}
+.library-view.visible{display:block;}
+.lib-filter-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:12px;}
+.lib-filter-row::-webkit-scrollbar{display:none;}
+.filter-chip{flex-shrink:0;font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;transition:all .15s;}
+.filter-chip:hover{background:var(--surface2);color:var(--text);}
+.filter-chip.active{background:var(--surface2);color:var(--text);border-color:#4a4a5a;}
+.lib-video-card{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;text-decoration:none;transition:all .15s;}
+.lib-video-card:hover{background:var(--surface2);}
+.lib-thumb{width:88px;height:50px;border-radius:6px;object-fit:cover;flex-shrink:0;}
+.lib-info{flex:1;min-width:0;}
+.lib-title{font-size:13px;font-weight:600;color:var(--text);line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.lib-meta{font-size:11px;color:var(--text-muted);margin-top:3px;}
+
+/* MANAGE VIEW */
+.manage-view{display:none;padding-top:20px;}
+.manage-view.visible{display:block;}
+.manage-section{margin-bottom:28px;}
+.manage-section-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);margin-bottom:12px;}
+.manage-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;}
+.manage-item-thumb{width:60px;height:34px;border-radius:5px;object-fit:cover;flex-shrink:0;background:var(--surface2);}
+.manage-item-info{flex:1;min-width:0;}
+.manage-item-title{font-size:12px;font-weight:600;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.manage-item-meta{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.manage-item-actions{display:flex;gap:6px;flex-shrink:0;}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s;font-family:inherit;}
+.icon-btn:hover{background:var(--surface2);color:var(--text);}
+.icon-btn.danger:hover{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger);border-color:var(--danger);}
+
+/* CATEGORY CHIPS in manage */
+.cat-manage-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.cat-manage-chip{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 10px 6px 14px;font-size:13px;font-weight:600;}
+.cat-del-btn{width:20px;height:20px;border-radius:50%;border:none;background:var(--surface2);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .15s;}
+.cat-del-btn:hover{background:color-mix(in srgb,var(--danger) 20%,transparent);color:var(--danger);}
+.cat-add-row{display:flex;gap:8px;}
+.cat-add-input{flex:1;padding:10px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:14px;font-family:inherit;outline:none;}
+.cat-add-input:focus{border-color:#4a4a5a;}
+.cat-add-input::placeholder{color:var(--text-dim);}
+.cat-add-btn{padding:10px 16px;border-radius:var(--radius-sm);border:none;background:linear-gradient(135deg,#f97316,#f59e0b);color:#000;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+
+/* ADD BTN */
+.add-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:var(--radius);border:1.5px dashed var(--border);background:transparent;color:var(--text-muted);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;margin-bottom:8px;}
+.add-btn:hover{border-color:#4a4a5a;color:var(--text);background:var(--surface);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(4px);}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border-radius:20px 20px 0 0;padding:20px 20px max(20px,env(safe-area-inset-bottom));width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px;}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:20px;}
+
+/* FORM */
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block;}
+.form-input{width:100%;padding:12px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none;}
+.form-input:focus{border-color:#4a4a5a;}
+.form-input::placeholder{color:var(--text-dim);}
+select.form-input{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b7e' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+.form-hint{font-size:11px;color:var(--text-muted);margin-top:5px;}
+.vid-preview{display:none;margin-top:10px;border-radius:var(--radius-sm);overflow:hidden;}
+.vid-preview.show{display:block;}
+.vid-preview img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* CAT SELECT with "+ 新增" option style */
+.cat-select-wrap{position:relative;}
+
+/* COLOR PICKER */
+.color-opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.color-opt{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s;flex-shrink:0;}
+.color-opt.selected{border-color:white;transform:scale(1.1);}
+
+/* MODAL FOOTER */
+.modal-footer{display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
+.btn-cancel{flex:1;padding:13px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:transparent;color:var(--text-muted);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-save{flex:2;padding:13px;border-radius:var(--radius-sm);border:none;background:linear-gradient(135deg,#f97316,#f59e0b);color:#000;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+
+/* SCHEDULE MANAGE */
+.schedule-manage-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;}
+.smi-header{display:flex;align-items:center;gap:10px;}
+.smi-accent{width:4px;height:32px;border-radius:2px;flex-shrink:0;}
+.smi-info{flex:1;}
+.smi-day{font-size:14px;font-weight:700;}
+.smi-type{font-size:12px;color:var(--text-muted);}
+.smi-edit-btn{font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;font-family:inherit;transition:all .15s;}
+.smi-edit-btn:hover{background:var(--surface2);color:var(--text);}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(13,13,15,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:8px 0 max(8px,env(safe-area-inset-bottom));}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;transition:all .15s;border:none;background:none;font-family:inherit;}
+.nav-icon{font-size:20px;line-height:1;}
+.nav-label{font-size:10px;font-weight:600;color:var(--text-dim);letter-spacing:.3px;}
+.nav-item.active .nav-label{color:#f97316;}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 6px rgba(249,115,22,.4));}
+
+/* TOAST */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-10px);background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;padding:10px 18px;border-radius:20px;z-index:300;opacity:0;pointer-events:none;transition:all .25s;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* NEW CAT INPUT inline */
+.new-cat-row{display:none;margin-top:8px;gap:8px;}
+.new-cat-row.show{display:flex;}
+.new-cat-row input{flex:1;padding:10px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:14px;font-family:inherit;outline:none;}
+.new-cat-row input:focus{border-color:#4a4a5a;}
+.new-cat-row input::placeholder{color:var(--text-dim);}
+.new-cat-confirm{padding:10px 14px;border-radius:var(--radius-sm);border:none;background:#f97316;color:#000;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-row">
+    <span class="logo">Eden Fitness</span>
+    <span class="today-badge" id="today-label"></span>
+  </div>
+  <div class="week-nav" id="week-nav"></div>
+</header>
+
+<main class="main" id="main-content">
+  <div id="schedule-container"></div>
+
+  <div class="library-view" id="library-view">
+    <div class="lib-filter-row" id="lib-filters"></div>
+    <div id="lib-items"></div>
+  </div>
+
+  <div class="manage-view" id="manage-view">
+    <!-- Categories -->
+    <div class="manage-section">
+      <div class="manage-section-title">🏷️ 類別管理</div>
+      <div class="cat-manage-list" id="cat-manage-list"></div>
+      <div class="cat-add-row">
+        <input class="cat-add-input" id="cat-add-input" placeholder="新增類別，例：🧘 Stretch">
+        <button class="cat-add-btn" onclick="addCategory()">新增</button>
+      </div>
+    </div>
+    <!-- Videos -->
+    <div class="manage-section">
+      <div class="manage-section-title">📹 影片庫</div>
+      <div id="manage-video-list"></div>
+      <button class="add-btn" onclick="openAddVideoModal()">＋ 新增影片</button>
+    </div>
+    <!-- Schedule -->
+    <div class="manage-section">
+      <div class="manage-section-title">📅 週課表</div>
+      <div id="manage-schedule-list"></div>
+    </div>
+  </div>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-schedule" onclick="showView('schedule')">
+    <span class="nav-icon">📅</span><span class="nav-label">本週課表</span>
+  </button>
+  <button class="nav-item" id="nav-library" onclick="showView('library')">
+    <span class="nav-icon">🎬</span><span class="nav-label">影片庫</span>
+  </button>
+  <button class="nav-item" id="nav-manage" onclick="showView('manage')">
+    <span class="nav-icon">⚙️</span><span class="nav-label">管理</span>
+  </button>
+</nav>
+
+<!-- Add/Edit Video Modal -->
+<div class="modal-overlay" id="video-modal" onclick="closeModalOnBg(event,'video-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="video-modal-title">新增影片</div>
+    <input type="hidden" id="edit-video-id">
+
+    <div class="form-group">
+      <label class="form-label">YouTube 網址</label>
+      <input class="form-input" id="vid-url" placeholder="https://www.youtube.com/watch?v=..." oninput="onUrlInput()">
+      <div class="form-hint">貼上連結，縮圖會自動帶入</div>
+      <div class="vid-preview" id="vid-preview"><img id="vid-preview-img" src="" alt=""></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">影片標題</label>
+      <input class="form-input" id="vid-title" placeholder="例：10分鐘肩膀訓練">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">作者</label>
+        <input class="form-input" id="vid-author" placeholder="例：May Fit">
+      </div>
+      <div class="form-group">
+        <label class="form-label">類別</label>
+        <!-- select + new cat option -->
+        <select class="form-input" id="vid-cat" onchange="onCatSelectChange()"></select>
+        <div class="new-cat-row" id="new-cat-row">
+          <input id="new-cat-input" placeholder="新類別名稱，例：🧘 Stretch">
+          <button class="new-cat-confirm" onclick="confirmNewCat()">確認</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('video-modal')">取消</button>
+      <button class="btn-save" onclick="saveVideo()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Schedule Day Modal -->
+<div class="modal-overlay" id="schedule-modal" onclick="closeModalOnBg(event,'schedule-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="schedule-modal-title">編輯課表</div>
+    <input type="hidden" id="edit-day-idx">
+    <div class="form-group">
+      <label class="form-label">訓練類型名稱</label>
+      <input class="form-input" id="sched-type" placeholder="例：Lower Body">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">圖示（Emoji）</label>
+        <input class="form-input" id="sched-emoji" placeholder="🍑" maxlength="4">
+      </div>
+      <div class="form-group">
+        <label class="form-label">總時間</label>
+        <input class="form-input" id="sched-duration" placeholder="40 min">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">主題色</label>
+      <div class="color-opts" id="color-opts"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" style="display:flex;align-items:center;gap:10px;cursor:pointer">
+        <input type="checkbox" id="sched-is-rest" onchange="toggleRestMode()" style="width:18px;height:18px;cursor:pointer">
+        休息日（不排課程）
+      </label>
+    </div>
+    <div id="sched-slots">
+      <div class="form-group">
+        <label class="form-label">主課程影片</label>
+        <select class="form-input" id="sched-main-vid"></select>
+        <input class="form-input" id="sched-main-badge" placeholder="時間標籤，例：30 min" style="margin-top:8px">
+      </div>
+      <div class="form-group">
+        <label class="form-label">補強影片（可不選）</label>
+        <select class="form-input" id="sched-supp-vid"></select>
+        <input class="form-input" id="sched-supp-badge" placeholder="時間標籤，例：10 min" style="margin-top:8px">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('schedule-modal')">取消</button>
+      <button class="btn-save" onclick="saveScheduleDay()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DEFAULT DATA
+// ═══════════════════════════════════════════════════
+const DEFAULT_CATEGORIES = [
+  '🍑 Lower Body',
+  '💪 Upper Body',
+  '🔥 Core',
+  '❤️ Cardio',
+  '⚡ Quick Workout',
+];
+
+const DEFAULT_VIDEOS = [
+  { id:'v1',  cat:'💪 Upper Body',    author:'katja Beneve', title:'Katja Believe - 10 MIN Shoulder Workout',                  url:'https://www.youtube.com/watch?v=DL08Mqx7Xg0', vid:'DL08Mqx7Xg0' },
+  { id:'v2',  cat:'💪 Upper Body',    author:'TIFF x DAN',   title:'25 Min BRUTAL SHOULDER WORKOUT // 6WS1',                   url:'https://www.youtube.com/watch?v=uTXcy5fAKQg', vid:'uTXcy5fAKQg' },
+  { id:'v3',  cat:'🔥 Core',          author:'May Fit',      title:'居家徒手六分鐘高強度腹肌運動（適合初學者）',                 url:'https://www.youtube.com/watch?v=Scencbh16Es', vid:'Scencbh16Es' },
+  { id:'v4',  cat:'🔥 Core',          author:'May Fit',      title:'新手不挫折之10分鐘居家腹肌運動',                            url:'https://www.youtube.com/watch?v=BDF0g4vfSSI', vid:'BDF0g4vfSSI' },
+  { id:'v5',  cat:'💪 Upper Body',    author:'May Fit',      title:'在家鍛鍊好看的上半身 20分鐘啞鈴訓練',                       url:'https://www.youtube.com/watch?v=YtX1-neud9s', vid:'YtX1-neud9s' },
+  { id:'v6',  cat:'💪 Upper Body',    author:'May Fit',      title:'25分鐘居家啞鈴上半身訓練（肩、胸、背、核心）',               url:'https://www.youtube.com/watch?v=2YpyuyREbLI', vid:'2YpyuyREbLI' },
+  { id:'v7',  cat:'💪 Upper Body',    author:'May Fit',      title:'一週練兩次！女性必做 ～15分鐘居家啞鈴練胸',                  url:'https://www.youtube.com/watch?v=CP5tspiCTa0', vid:'CP5tspiCTa0' },
+  { id:'v8',  cat:'❤️ Cardio',        author:'游書庭',        title:'【進階】20分全程站立 高強度HIIT訓練（爆汗、無器械）',         url:'https://www.youtube.com/watch?v=RdgKRDkurJw', vid:'RdgKRDkurJw' },
+  { id:'v9',  cat:'❤️ Cardio',        author:'growwithjo',   title:'5000 STEPS FAST Walking Workout to Burn Fat & Boost Mood',  url:'https://www.youtube.com/watch?v=htNphBVfl4w', vid:'htNphBVfl4w' },
+  { id:'v10', cat:'❤️ Cardio',        author:'游書庭',        title:'男女適用!! 30分鐘站立式燃脂運動（無跳躍、不傷膝）',          url:'https://www.youtube.com/watch?v=56A-3qmJFjs', vid:'56A-3qmJFjs' },
+  { id:'v11', cat:'🍑 Lower Body',    author:'May Fit',      title:'居家啞鈴臀腿&心肺30分鐘鍛鍊',                               url:'https://www.youtube.com/watch?v=Q95HV_v6S2Q', vid:'Q95HV_v6S2Q' },
+  { id:'v12', cat:'🍑 Lower Body',    author:'May Fit',      title:'在家用一個啞鈴打造蜜桃臀！20分鐘高強度臀腿訓練',             url:'https://www.youtube.com/watch?v=UzC3RBy3Luk', vid:'UzC3RBy3Luk' },
+  { id:'v13', cat:'💪 Upper Body',    author:'May Fit',      title:'居家上半身肌力與核心強化🔥25分鐘有效鍛鍊',                  url:'https://www.youtube.com/watch?v=5VOdYX1FHxM', vid:'5VOdYX1FHxM' },
+  { id:'v14', cat:'💪 Upper Body',    author:'游書庭',        title:'居家塑形 | 10分鐘打造結實手臂、肩膀（啞鈴）',                url:'https://www.youtube.com/watch?v=9PPrDeRSLn8', vid:'9PPrDeRSLn8' },
+  { id:'v15', cat:'❤️ Cardio',        author:'游書庭',        title:'增肌減脂 | 30分鐘 HIIT全身訓練 啞鈴跟練',                   url:'https://www.youtube.com/watch?v=0CnpeTn937E', vid:'0CnpeTn937E' },
+  { id:'v16', cat:'💪 Upper Body',    author:'Liu Yuan',     title:'12分钟哑铃背部讲解跟练，塑造宽背窄腰',                      url:'https://www.youtube.com/watch?v=6ej87ohkY2w', vid:'6ej87ohkY2w' },
+  { id:'v17', cat:'⚡ Quick Workout', author:'May Fit',      title:'進階者的省時高效訓練💪28分鐘重訓X有氧代謝阻力全身性運動',    url:'https://www.youtube.com/watch?v=F6sBMHmcfa0', vid:'F6sBMHmcfa0' },
+];
+
+const DEFAULT_SCHEDULE = [
+  { day:'Mon', dayFull:'星期一', emoji:'🍑', type:'Lower Body',      accent:'#f97316', duration:'40 min',    main:{vid:'v11',badge:'30 min'}, supplement:{vid:'v4', badge:'10 min'}, altMain:['v12'],        altSupplement:['v3'] },
+  { day:'Tue', dayFull:'星期二', emoji:'💪', type:'Upper Body',      accent:'#3b82f6', duration:'35 min',    main:{vid:'v6', badge:'25 min'}, supplement:{vid:'v1', badge:'10 min'}, altMain:['v5','v13'],   altSupplement:['v2','v14'] },
+  { day:'Wed', dayFull:'星期三', emoji:'❤️', type:'Recovery Cardio', accent:'#22c55e', duration:'30 min',    main:{vid:'v9', badge:'30 min'}, supplement:null,                       altMain:['v10','v8'],   altSupplement:[] },
+  { day:'Thu', dayFull:'星期四', emoji:'🍑', type:'Lower Body',      accent:'#f97316', duration:'30 min',    main:{vid:'v12',badge:'20 min'}, supplement:{vid:'v3', badge:'6 min'},  altMain:['v11'],        altSupplement:['v4'] },
+  { day:'Fri', dayFull:'星期五', emoji:'💪', type:'Upper Body',      accent:'#3b82f6', duration:'40 min',    main:{vid:'v13',badge:'25 min'}, supplement:{vid:'v7', badge:'15 min'}, altMain:['v5','v6'],    altSupplement:[] },
+  { day:'Sat', dayFull:'星期六', emoji:'⚡', type:'Full Body',       accent:'#f59e0b', duration:'45–60 min', main:{vid:'v17',badge:'28 min'}, supplement:{vid:'v16',badge:'12 min'}, altMain:['v8','v15'],   altSupplement:['v9','v10'] },
+  { day:'Sun', dayFull:'星期日', emoji:'🌿', type:'Rest Day',        accent:'#64748b', duration:'—', rest:true },
+];
+
+const ACCENT_COLORS = ['#f97316','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899','#06b6d4','#10b981','#ef4444','#64748b'];
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+function loadData() {
+  try {
+    return {
+      videos:     JSON.parse(localStorage.getItem('ef_videos'))     || JSON.parse(JSON.stringify(DEFAULT_VIDEOS)),
+      schedule:   JSON.parse(localStorage.getItem('ef_schedule'))   || JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+      categories: JSON.parse(localStorage.getItem('ef_categories')) || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+    };
+  } catch(e) {
+    return {
+      videos:     JSON.parse(JSON.stringify(DEFAULT_VIDEOS)),
+      schedule:   JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+      categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+    };
+  }
+}
+function saveData() {
+  localStorage.setItem('ef_videos',     JSON.stringify(state.videos));
+  localStorage.setItem('ef_schedule',   JSON.stringify(state.schedule));
+  localStorage.setItem('ef_categories', JSON.stringify(state.categories));
+}
+let state = loadData();
+
+// ═══════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════
+function getVideo(id)   { return state.videos.find(v => v.id === id); }
+function ytThumb(vid)   { return `https://img.youtube.com/vi/${vid}/mqdefault.jpg`; }
+function extractVid(url){ const m=url.match(/(?:[?&]v=|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m?m[1]:''; }
+function genId()        { const nums=state.videos.map(v=>parseInt(v.id.replace('v',''))||0); return 'v'+(Math.max(0,...nums)+1); }
+function getTodayIdx()  { return [6,0,1,2,3,4,5][new Date().getDay()]; }
+
+// Build category <select> options (used in video modal + schedule modal)
+function buildCatOptions(selectedCat) {
+  const opts = state.categories.map(c =>
+    `<option value="${c}" ${c===selectedCat?'selected':''}>${c}</option>`
+  ).join('');
+  return opts + `<option value="__new__">＋ 新增類別…</option>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  RENDER — SCHEDULE
+// ═══════════════════════════════════════════════════
+function renderSchedule() {
+  let html = '';
+  state.schedule.forEach((s,i) => {
+    html += `<section class="day-section" id="day-${i}">
+      <div class="day-header">
+        <div class="day-accent-bar" style="background:${s.accent}"></div>
+        <div>
+          <div class="day-title">${s.dayFull} ${s.emoji}</div>
+          <div class="day-subtitle">${s.type}</div>
+        </div>
+        <span class="duration-tag" style="background:color-mix(in srgb,${s.accent} 12%,transparent);color:${s.accent}">${s.duration}</span>
+      </div>`;
+    if (s.rest) {
+      html += `<div class="rest-card"><div class="rest-emoji">🌿</div><div class="rest-title">完全休息日</div><div class="rest-body">今天好好休息，讓肌肉修復。<br>想動的話，散步或伸展即可 ✨</div></div>`;
+    } else {
+      if (s.main) html += renderVideoCard(s.main.vid,'主課程',s.main.badge,s.accent,(s.altMain||[]).filter(id=>id!==s.main.vid));
+      if (s.supplement) html += renderVideoCard(s.supplement.vid,'補強',s.supplement.badge,s.accent,(s.altSupplement||[]).filter(id=>id!==s.supplement.vid));
+    }
+    html += `</section>`;
+  });
+  document.getElementById('schedule-container').innerHTML = html;
+}
+
+function renderVideoCard(vidId, label, badge, accent, altIds) {
+  const v = getVideo(vidId); if (!v) return '';
+  const alts = (altIds||[]).map(id => {
+    const av=getVideo(id); if(!av) return '';
+    return `<a class="alt-card" href="${av.url}" target="_blank" rel="noopener">
+      <img class="alt-thumb" src="${ytThumb(av.vid)}" loading="lazy">
+      <div class="alt-info"><div class="alt-title">${av.title}</div><div class="alt-author">${av.author}</div></div>
+      <div class="alt-play">▶</div></a>`;
+  }).join('');
+  const altSection = alts ? `<div class="alternate-section">
+    <button class="alternate-toggle" onclick="toggleAlt(this)"><span>🔄 輪替選項</span><span class="toggle-arrow">▼</span></button>
+    <div class="alternate-list">${alts}</div></div>` : '';
+  return `<div class="video-card" style="--ca:${accent}">
+    <div class="video-label">
+      <span class="video-label-text">${label}</span>
+      <span class="video-label-badge" style="background:color-mix(in srgb,${accent} 15%,transparent);color:${accent}">${badge}</span>
+    </div>
+    <a class="video-thumb-wrap" href="${v.url}" target="_blank" rel="noopener">
+      <img class="video-thumb" src="${ytThumb(v.vid)}" loading="lazy">
+      <div class="play-overlay"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M5 3.5L14.5 9L5 14.5V3.5Z" fill="#111"/></svg></div></div>
+    </a>
+    <div class="video-info"><div class="video-title">${v.title}</div><div class="video-meta">${v.author} · ${v.cat}</div></div>
+    <div class="video-actions"><a class="btn-action btn-primary" href="${v.url}" target="_blank" rel="noopener">▶ 開始跟練</a></div>
+  </div>${altSection}`;
+}
+
+function renderWeekNav(todayIdx) {
+  document.getElementById('week-nav').innerHTML = state.schedule.map((s,i) =>
+    `<div class="day-chip ${i===todayIdx?'today':''}" id="chip-${i}" onclick="selectDay(${i})" style="--ac:${s.accent}">
+      <span class="chip-day">${s.day}</span><span class="chip-emoji">${s.emoji}</span><span class="chip-dot"></span>
+    </div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  RENDER — LIBRARY
+// ═══════════════════════════════════════════════════
+function renderLibrary(filter) {
+  const cats = ['全部', ...new Set(state.videos.map(v=>v.cat))];
+  document.getElementById('lib-filters').innerHTML = cats.map(c =>
+    `<button class="filter-chip ${c===filter?'active':''}" onclick="filterLib('${c}',this)">${c}</button>`
+  ).join('');
+  const items = filter==='全部' ? state.videos : state.videos.filter(v=>v.cat===filter);
+  document.getElementById('lib-items').innerHTML = items.map(v =>
+    `<a class="lib-video-card" href="${v.url}" target="_blank" rel="noopener">
+      <img class="lib-thumb" src="${ytThumb(v.vid)}" loading="lazy">
+      <div class="lib-info"><div class="lib-title">${v.title}</div><div class="lib-meta">${v.author} · ${v.cat}</div></div>
+      <div class="alt-play">▶</div></a>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  RENDER — MANAGE
+// ═══════════════════════════════════════════════════
+function renderManage() {
+  // Categories
+  document.getElementById('cat-manage-list').innerHTML = state.categories.map(c =>
+    `<div class="cat-manage-chip">
+      <span>${c}</span>
+      <button class="cat-del-btn" onclick="deleteCategory('${c.replace(/'/g,"\\'")}')">✕</button>
+    </div>`
+  ).join('');
+
+  // Videos
+  document.getElementById('manage-video-list').innerHTML = state.videos.map(v =>
+    `<div class="manage-item">
+      <img class="manage-item-thumb" src="${ytThumb(v.vid)}" loading="lazy">
+      <div class="manage-item-info">
+        <div class="manage-item-title">${v.title}</div>
+        <div class="manage-item-meta">${v.author} · ${v.cat}</div>
+      </div>
+      <div class="manage-item-actions">
+        <button class="icon-btn" onclick="openEditVideoModal('${v.id}')">✏️</button>
+        <button class="icon-btn danger" onclick="deleteVideo('${v.id}')">🗑</button>
+      </div>
+    </div>`
+  ).join('');
+
+  // Schedule
+  document.getElementById('manage-schedule-list').innerHTML = state.schedule.map((s,i) =>
+    `<div class="schedule-manage-item">
+      <div class="smi-header">
+        <div class="smi-accent" style="background:${s.accent}"></div>
+        <div class="smi-info">
+          <div class="smi-day">${s.dayFull} ${s.emoji}</div>
+          <div class="smi-type">${s.type}${s.rest?' · 休息日':s.main?' · '+s.main.badge:''}</div>
+        </div>
+        <button class="smi-edit-btn" onclick="openEditScheduleModal(${i})">編輯</button>
+      </div>
+    </div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  CATEGORY MANAGEMENT
+// ═══════════════════════════════════════════════════
+function addCategory() {
+  const input = document.getElementById('cat-add-input');
+  const val = input.value.trim();
+  if (!val) { showToast('請輸入類別名稱'); return; }
+  if (state.categories.includes(val)) { showToast('此類別已存在'); return; }
+  state.categories.push(val);
+  saveData();
+  input.value = '';
+  renderManage();
+  showToast('✅ 類別已新增');
+}
+
+function deleteCategory(cat) {
+  const used = state.videos.some(v => v.cat === cat);
+  if (used && !confirm(`「${cat}」類別下還有影片，確定要刪除類別嗎？（影片不會被刪除）`)) return;
+  state.categories = state.categories.filter(c => c !== cat);
+  saveData();
+  renderManage();
+  showToast('🗑 類別已刪除');
+}
+
+// ═══════════════════════════════════════════════════
+//  VIDEO MODAL
+// ═══════════════════════════════════════════════════
+function openAddVideoModal() {
+  document.getElementById('video-modal-title').textContent = '新增影片';
+  document.getElementById('edit-video-id').value = '';
+  document.getElementById('vid-url').value = '';
+  document.getElementById('vid-title').value = '';
+  document.getElementById('vid-author').value = '';
+  document.getElementById('vid-preview').classList.remove('show');
+  document.getElementById('new-cat-row').classList.remove('show');
+  document.getElementById('vid-cat').innerHTML = buildCatOptions('');
+  openModal('video-modal');
+}
+
+function openEditVideoModal(id) {
+  const v = getVideo(id); if (!v) return;
+  document.getElementById('video-modal-title').textContent = '編輯影片';
+  document.getElementById('edit-video-id').value = id;
+  document.getElementById('vid-url').value = v.url;
+  document.getElementById('vid-title').value = v.title;
+  document.getElementById('vid-author').value = v.author;
+  document.getElementById('vid-preview-img').src = ytThumb(v.vid);
+  document.getElementById('vid-preview').classList.add('show');
+  document.getElementById('new-cat-row').classList.remove('show');
+  // Rebuild options with current cat selected; add cat if not in list
+  const cats = state.categories.includes(v.cat) ? state.categories : [...state.categories, v.cat];
+  document.getElementById('vid-cat').innerHTML =
+    cats.map(c=>`<option value="${c}" ${c===v.cat?'selected':''}>${c}</option>`).join('') +
+    `<option value="__new__">＋ 新增類別…</option>`;
+  openModal('video-modal');
+}
+
+function onUrlInput() {
+  const vid = extractVid(document.getElementById('vid-url').value.trim());
+  const preview = document.getElementById('vid-preview');
+  if (vid) { document.getElementById('vid-preview-img').src = ytThumb(vid); preview.classList.add('show'); }
+  else preview.classList.remove('show');
+}
+
+function onCatSelectChange() {
+  const val = document.getElementById('vid-cat').value;
+  const row = document.getElementById('new-cat-row');
+  if (val === '__new__') { row.classList.add('show'); document.getElementById('new-cat-input').focus(); }
+  else row.classList.remove('show');
+}
+
+function confirmNewCat() {
+  const val = document.getElementById('new-cat-input').value.trim();
+  if (!val) return;
+  if (!state.categories.includes(val)) { state.categories.push(val); saveData(); }
+  // Rebuild select with new cat selected
+  document.getElementById('vid-cat').innerHTML = buildCatOptions(val);
+  document.getElementById('vid-cat').value = val;
+  document.getElementById('new-cat-row').classList.remove('show');
+  document.getElementById('new-cat-input').value = '';
+}
+
+function saveVideo() {
+  const url    = document.getElementById('vid-url').value.trim();
+  const title  = document.getElementById('vid-title').value.trim();
+  const author = document.getElementById('vid-author').value.trim();
+  const catSel = document.getElementById('vid-cat').value;
+  const editId = document.getElementById('edit-video-id').value;
+  const vid    = extractVid(url);
+
+  if (catSel === '__new__') { showToast('請先確認新類別名稱'); return; }
+  if (!url||!title||!author||!catSel) { showToast('請填寫所有欄位'); return; }
+  if (!vid) { showToast('YouTube 網址格式不正確'); return; }
+
+  if (editId) {
+    const v = getVideo(editId);
+    if (v) { v.url=url; v.title=title; v.author=author; v.cat=catSel; v.vid=vid; }
+  } else {
+    state.videos.push({ id:genId(), cat:catSel, author, title, url, vid });
+  }
+  saveData();
+  closeModal('video-modal');
+  if (currentView==='manage') renderManage();
+  if (currentView==='library') renderLibrary(libFilter);
+  if (currentView==='schedule') { renderSchedule(); renderWeekNav(getTodayIdx()); selectDay(currentDay); }
+  showToast(editId ? '✅ 影片已更新' : '✅ 影片已新增');
+}
+
+function deleteVideo(id) {
+  if (!confirm('確定要刪除這支影片嗎？')) return;
+  state.videos = state.videos.filter(v=>v.id!==id);
+  saveData(); renderManage();
+  showToast('🗑 已刪除');
+}
+
+// ═══════════════════════════════════════════════════
+//  SCHEDULE MODAL
+// ═══════════════════════════════════════════════════
+function openEditScheduleModal(idx) {
+  const s = state.schedule[idx];
+  document.getElementById('schedule-modal-title').textContent = `編輯 ${s.dayFull}`;
+  document.getElementById('edit-day-idx').value = idx;
+  document.getElementById('sched-type').value     = s.type;
+  document.getElementById('sched-emoji').value    = s.emoji;
+  document.getElementById('sched-duration').value = s.duration;
+  document.getElementById('sched-is-rest').checked = !!s.rest;
+
+  document.getElementById('color-opts').innerHTML = ACCENT_COLORS.map(c =>
+    `<div class="color-opt ${c===s.accent?'selected':''}" style="background:${c}" onclick="selectColor(this,'${c}')"></div>`
+  ).join('');
+
+  const opts = '<option value="">（不選）</option>' + state.videos.map(v=>
+    `<option value="${v.id}">${v.title.substring(0,28)}${v.title.length>28?'…':''} — ${v.author}</option>`
+  ).join('');
+  document.getElementById('sched-main-vid').innerHTML = opts;
+  document.getElementById('sched-supp-vid').innerHTML = opts;
+  if (s.main) { document.getElementById('sched-main-vid').value=s.main.vid; document.getElementById('sched-main-badge').value=s.main.badge||''; }
+  else { document.getElementById('sched-main-vid').value=''; document.getElementById('sched-main-badge').value=''; }
+  if (s.supplement) { document.getElementById('sched-supp-vid').value=s.supplement.vid; document.getElementById('sched-supp-badge').value=s.supplement.badge||''; }
+  else { document.getElementById('sched-supp-vid').value=''; document.getElementById('sched-supp-badge').value=''; }
+
+  toggleRestMode();
+  openModal('schedule-modal');
+}
+
+function toggleRestMode() {
+  document.getElementById('sched-slots').style.display =
+    document.getElementById('sched-is-rest').checked ? 'none' : 'block';
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-opt').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function getSelectedColor() {
+  const sel = document.querySelector('.color-opt.selected');
+  return sel ? sel.style.background : '#f97316';
+}
+
+function saveScheduleDay() {
+  const idx      = parseInt(document.getElementById('edit-day-idx').value);
+  const type     = document.getElementById('sched-type').value.trim();
+  const emoji    = document.getElementById('sched-emoji').value.trim();
+  const duration = document.getElementById('sched-duration').value.trim();
+  const isRest   = document.getElementById('sched-is-rest').checked;
+  const accent   = getSelectedColor();
+  const mainVid  = document.getElementById('sched-main-vid').value;
+  const mainBadge= document.getElementById('sched-main-badge').value.trim();
+  const suppVid  = document.getElementById('sched-supp-vid').value;
+  const suppBadge= document.getElementById('sched-supp-badge').value.trim();
+
+  if (!type||!emoji) { showToast('請填寫類型和圖示'); return; }
+
+  const s = state.schedule[idx];
+  s.type=type; s.emoji=emoji; s.duration=duration; s.accent=accent;
+  if (isRest) {
+    s.rest=true; s.main=null; s.supplement=null;
+  } else {
+    delete s.rest;
+    s.main       = mainVid ? {vid:mainVid, badge:mainBadge||'—'} : null;
+    s.supplement = suppVid ? {vid:suppVid, badge:suppBadge||'—'} : null;
+  }
+  saveData();
+  closeModal('schedule-modal');
+  renderSchedule(); renderWeekNav(getTodayIdx()); selectDay(currentDay); renderManage();
+  showToast('✅ 課表已更新');
+}
+
+// ═══════════════════════════════════════════════════
+//  VIEW SWITCHING
+// ═══════════════════════════════════════════════════
+let currentDay = 0;
+let currentView = 'schedule';
+let libFilter = '全部';
+
+function showView(view) {
+  currentView = view;
+  document.querySelectorAll('.day-section').forEach(el=>el.classList.remove('visible'));
+  document.getElementById('library-view').classList.remove('visible');
+  document.getElementById('manage-view').classList.remove('visible');
+  ['schedule','library','manage'].forEach(v=>document.getElementById('nav-'+v).classList.remove('active'));
+  const header = document.querySelector('.header');
+
+  if (view==='schedule') {
+    document.querySelector('.week-nav').style.display='';
+    selectDay(currentDay);
+    document.getElementById('nav-schedule').classList.add('active');
+  } else if (view==='library') {
+    document.querySelector('.week-nav').style.display='none';
+    document.getElementById('library-view').classList.add('visible');
+    document.getElementById('nav-library').classList.add('active');
+    renderLibrary(libFilter);
+  } else {
+    document.querySelector('.week-nav').style.display='none';
+    document.getElementById('manage-view').classList.add('visible');
+    document.getElementById('nav-manage').classList.add('active');
+    renderManage();
+  }
+}
+
+function selectDay(idx) {
+  document.querySelectorAll('.day-section').forEach(el=>el.classList.remove('visible'));
+  document.querySelectorAll('.day-chip').forEach(el=>el.classList.remove('active'));
+  const sec=document.getElementById(`day-${idx}`); if(sec) sec.classList.add('visible');
+  const chip=document.getElementById(`chip-${idx}`);
+  if(chip){chip.classList.add('active');chip.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}
+  currentDay=idx;
+}
+
+function filterLib(cat) {
+  libFilter=cat; renderLibrary(cat);
+}
+
+function toggleAlt(btn) {
+  btn.classList.toggle('open');
+  btn.nextElementSibling.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════
+//  MODAL HELPERS
+// ═══════════════════════════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+function closeModalOnBg(e,id) { if(e.target.id===id) closeModal(id); }
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+(function init(){
+  const todayIdx=getTodayIdx();
+  const days=['週日','週一','週二','週三','週四','週五','週六'];
+  const now=new Date();
+  document.getElementById('today-label').textContent=`${now.getMonth()+1}/${now.getDate()} ${days[now.getDay()]}`;
+  renderSchedule();
+  renderWeekNav(todayIdx);
+  selectDay(todayIdx);
+})();
+</script>
+</body>
+</html>
